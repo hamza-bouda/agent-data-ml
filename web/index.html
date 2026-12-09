@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Assistant Données</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="marque"><span class="logo">●</span> Assistant Données</div>
+    <button id="nouvelle" class="lien" hidden>+ Nouvelle analyse</button>
+  </header>
+
+  <main>
+    <ol id="etapes" class="etapes" hidden>
+      <li data-e="analyser">Analyse</li>
+      <li data-e="valider_cible">Objectif</li>
+      <li data-e="nettoyer">Nettoyage</li>
+      <li data-e="entrainer">Prédiction</li>
+      <li data-e="rediger">Rapport</li>
+    </ol>
+
+    <!-- 1. Import + aperçu + historique -->
+    <section id="vue-import">
+      <div class="carte">
+        <h1>Importez votre fichier</h1>
+        <p class="aide">Déposez votre fichier (CSV). L'assistant le lit, vous propose comment le nettoyer, teste plusieurs méthodes de prédiction et écrit un rapport.</p>
+        <label id="zone" class="zone">
+          <input type="file" id="fichier" accept=".csv" hidden>
+          <strong id="zone-titre">Glissez un CSV ici ou cliquez pour parcourir</strong>
+          <span id="zone-info">50 Mo maximum</span>
+        </label>
+        <p id="erreur-import" class="erreur" hidden></p>
+      </div>
+
+      <div id="apercu" class="carte" hidden>
+        <h2>Aperçu des données</h2>
+        <div id="apercu-kpis" class="kpis"></div>
+        <h3>Premières lignes</h3>
+        <div class="defile"><table id="apercu-echantillon"></table></div>
+        <h3>Colonnes</h3>
+        <div class="defile"><table id="apercu-colonnes"></table></div>
+        <div id="apercu-correlations"></div>
+        <label class="case" id="case-rejouer" hidden><input type="checkbox" id="rejouer"> Réutiliser le nettoyage déjà validé pour ce fichier (plus rapide)</label>
+        <button id="lancer" class="bouton">Lancer l'analyse</button>
+      </div>
+
+      <div id="historique" class="carte" hidden>
+        <div class="entete-resultat">
+          <h2>Analyses précédentes</h2>
+          <button id="comparer" class="bouton secondaire" disabled>Comparer (cochez 2)</button>
+        </div>
+        <table id="liste-historique"></table>
+      </div>
+    </section>
+
+    <!-- 2. Attente -->
+    <section id="vue-attente" class="carte centre" hidden>
+      <div class="spinner"></div>
+      <h2 id="attente-titre">Analyse en cours…</h2>
+      <p class="aide">Cela peut prendre une à deux minutes.</p>
+      <button id="annuler" class="lien">Annuler</button>
+    </section>
+
+    <!-- 3. Cible -->
+    <section id="vue-cible" class="carte" hidden>
+      <h2>Étape 1 : que voulez-vous prédire ?</h2>
+      <p id="contexte" class="contexte"></p>
+      <div id="candidates"></div>
+      <div id="questions" class="questions" hidden></div>
+      <h3>Vos précisions <span class="aide">(facultatif : répondez aux questions ou ajoutez ce que vous savez du sujet)</span></h3>
+      <textarea id="notes" rows="3" placeholder="Ex. : la colonne « ref » est un code interne, elle ne sert à rien."></textarea>
+      <h3>Colonnes à ignorer <span class="aide">(facultatif : cochez celles qui ne doivent pas servir à la prédiction)</span></h3>
+      <div id="exclusions" class="puces"></div>
+      <button id="valider-cible" class="bouton">Valider ce choix</button>
+    </section>
+
+    <!-- 4. Script -->
+    <section id="vue-script" class="carte" hidden>
+      <h2>Étape 2 : nettoyage proposé</h2>
+      <p class="aide">Voici le petit programme qui va nettoyer vos données. Vous pouvez le lire et le modifier. Il est contrôlé automatiquement et s'exécute à part, sans toucher à vos autres fichiers ni à Internet.</p>
+      <p id="script-erreur" class="erreur" hidden></p>
+      <textarea id="code" class="code" spellcheck="false"></textarea>
+      <div class="actions">
+        <button id="approuver" class="bouton">Lancer le nettoyage</button>
+        <button id="refuser" class="bouton secondaire">Refuser…</button>
+      </div>
+      <div id="refus" hidden>
+        <h3>Qu'est-ce qui doit changer ? <span class="aide">(laissez vide pour abandonner)</span></h3>
+        <textarea id="remarque" rows="2" placeholder="Ex. : ne modifie pas la colonne « date »."></textarea>
+        <button id="refus-envoyer" class="bouton secondaire">Proposer un autre nettoyage</button>
+      </div>
+    </section>
+
+    <!-- 5. Résultats -->
+    <section id="vue-resultat" hidden>
+      <div class="carte">
+        <div class="entete-resultat">
+          <h2>Résultats</h2>
+          <div class="actions sans-impression">
+            <a id="telecharger" class="bouton secondaire" href="#">Rapport (texte)</a>
+            <a id="word" class="bouton secondaire" href="#">Rapport (Word)</a>
+            <a id="dossier" class="bouton secondaire" href="#">Tout télécharger (.zip)</a>
+            <button id="imprimer" class="bouton secondaire">Imprimer / PDF</button>
+          </div>
+        </div>
+        <div id="synthese" class="kpis"></div>
+        <p id="explication-metrique" class="contexte"></p>
+        <table id="tableau"></table>
+        <p class="aide" id="note-metrique"></p>
+      </div>
+
+      <div class="carte" id="carte-diag">
+        <h2>Comprendre la prédiction</h2>
+        <p class="aide" id="diag-titre"></p>
+        <div id="diagnostics" class="grille-diag"></div>
+      </div>
+
+      <div class="carte">
+        <h2>Ce que le nettoyage a changé</h2>
+        <p class="aide">Constats calculés par le programme en comparant le fichier avant et après.</p>
+        <div id="modifs"></div>
+      </div>
+
+      <div class="carte">
+        <h2>Rapport</h2>
+        <div id="avertissements" class="alerte-bloc" hidden></div>
+        <article id="rapport" class="rapport"></article>
+      </div>
+    </section>
+
+    <!-- Comparaison -->
+    <section id="vue-compare" class="carte" hidden>
+      <h2>Comparaison de deux analyses</h2>
+      <div id="compare"></div>
+      <button id="retour-compare" class="bouton secondaire">Retour</button>
+    </section>
+
+    <!-- Erreur -->
+    <section id="vue-erreur" class="carte" hidden>
+      <h2 id="titre-erreur">L'analyse n'a pas abouti</h2>
+      <pre id="msg-erreur" class="erreur-bloc"></pre>
+      <button id="recommencer" class="bouton">Recommencer</button>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
